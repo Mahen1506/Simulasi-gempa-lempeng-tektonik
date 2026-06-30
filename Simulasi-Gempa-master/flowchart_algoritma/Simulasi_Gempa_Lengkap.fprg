@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value="Simulasi Gempa Lengkap"/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="mulaiUlang" type="Boolean" array="False" size=""/>
+            <declare name="Vp, Vs, tPA, tSA, tPB, tSB, tPC, tSC, jarakA, jarakB, jarakC" type="Real" array="False" size=""/>
+            <declare name="xA, yA, xB, yB, xC, yC, hipoX, hipoY, rVisA, rVisB, rVisC" type="Real" array="False" size=""/>
+            <assign variable="mulaiUlang" expression="True"/>
+            <while expression="mulaiUlang == True">
+                <output expression="&quot;=== Simulasi Gempa dan Penentuan Hiposenter ===&quot;" newline="True"/>
+                <output expression="&quot;Masukkan Kecepatan Gelombang P (Vp):&quot;" newline="True"/>
+                <input variable="Vp"/>
+                <output expression="&quot;Masukkan Kecepatan Gelombang S (Vs):&quot;" newline="True"/>
+                <input variable="Vs"/>
+                
+                <if expression="Vp &gt; 0 and Vs &gt; 0 and Vp &gt; Vs">
+                    <then>
+                        <output expression="&quot;Masukkan tP Stasiun A:&quot;" newline="True"/>
+                        <input variable="tPA"/>
+                        <output expression="&quot;Masukkan tS Stasiun A:&quot;" newline="True"/>
+                        <input variable="tSA"/>
+                        
+                        <output expression="&quot;Masukkan tP Stasiun B:&quot;" newline="True"/>
+                        <input variable="tPB"/>
+                        <output expression="&quot;Masukkan tS Stasiun B:&quot;" newline="True"/>
+                        <input variable="tSB"/>
+                        
+                        <output expression="&quot;Masukkan tP Stasiun C:&quot;" newline="True"/>
+                        <input variable="tPC"/>
+                        <output expression="&quot;Masukkan tS Stasiun C:&quot;" newline="True"/>
+                        <input variable="tSC"/>
+                        
+                        <if expression="tSA &gt; tPA and tSB &gt; tPB and tSC &gt; tPC">
+                            <then>
+                                <comment text="1. Perhitungan Jarak Hiposenter"/>
+                                <assign variable="jarakA" expression="HitungJarak(tPA, tSA, Vp, Vs)"/>
+                                <assign variable="jarakB" expression="HitungJarak(tPB, tSB, Vp, Vs)"/>
+                                <assign variable="jarakC" expression="HitungJarak(tPC, tSC, Vp, Vs)"/>
+                                
+                                <output expression="&quot;Jarak Stasiun A: &quot; &amp; jarakA" newline="True"/>
+                                <output expression="&quot;Jarak Stasiun B: &quot; &amp; jarakB" newline="True"/>
+                                <output expression="&quot;Jarak Stasiun C: &quot; &amp; jarakC" newline="True"/>
+                                
+                                <comment text="2. Trilateration (Penentuan Hiposenter)"/>
+                                <output expression="&quot;Masukkan Koordinat X Stasiun A:&quot;" newline="True"/>
+                                <input variable="xA"/>
+                                <output expression="&quot;Masukkan Koordinat Y Stasiun A:&quot;" newline="True"/>
+                                <input variable="yA"/>
+                                
+                                <output expression="&quot;Masukkan Koordinat X Stasiun B:&quot;" newline="True"/>
+                                <input variable="xB"/>
+                                <output expression="&quot;Masukkan Koordinat Y Stasiun B:&quot;" newline="True"/>
+                                <input variable="yB"/>
+                                
+                                <output expression="&quot;Masukkan Koordinat X Stasiun C:&quot;" newline="True"/>
+                                <input variable="xC"/>
+                                <output expression="&quot;Masukkan Koordinat Y Stasiun C:&quot;" newline="True"/>
+                                <input variable="yC"/>
+                                
+                                <comment text="Penyelesaian Sistem Persamaan Linear dengan Aturan Cramer"/>
+                                <declare name="detA, A, B, C, D, E, F" type="Real" array="False" size=""/>
+                                <assign variable="A" expression="2*(xB-xA)"/>
+                                <assign variable="B" expression="2*(yB-yA)"/>
+                                <assign variable="C" expression="jarakA^2 - jarakB^2 + xB^2 - xA^2 + yB^2 - yA^2"/>
+                                <assign variable="D" expression="2*(xC-xA)"/>
+                                <assign variable="E" expression="2*(yC-yA)"/>
+                                <assign variable="F" expression="jarakA^2 - jarakC^2 + xC^2 - xA^2 + yC^2 - yA^2"/>
+                                <assign variable="detA" expression="(A*E) - (B*D)"/>
+                                <if expression="detA != 0">
+                                    <then>
+                                        <assign variable="hipoX" expression="((C*E) - (B*F)) / detA"/>
+                                        <assign variable="hipoY" expression="((A*F) - (C*D)) / detA"/>
+                                        <output expression="&quot;LOKASI HIPOSENTER: (&quot; &amp; hipoX &amp; &quot;, &quot; &amp; hipoY &amp; &quot;)&quot;" newline="True"/>
+                                    </then>
+                                    <else>
+                                        <output expression="&quot;Error: 3 stasiun segaris&quot;" newline="True"/>
+                                    </else>
+                                </if>
+                            </then>
+                            <else>
+                                <output expression="&quot;Error: Semua tS harus lebih lambat dari tP&quot;" newline="True"/>
+                            </else>
+                        </if>
+                    </then>
+                    <else>
+                        <output expression="&quot;Error: Kecepatan tidak valid. Vp harus &gt; Vs &gt; 0&quot;" newline="True"/>
+                    </else>
+                </if>
+                
+                <output expression="&quot;Apakah ingin mengulang? (True/False)&quot;" newline="True"/>
+                <input variable="mulaiUlang"/>
+            </while>
+        </body>
+    </function>
+    
+    <function name="HitungJarak" type="Real" variable="jarak">
+        <parameters>
+            <parameter name="tP" type="Real" array="False"/>
+            <parameter name="tS" type="Real" array="False"/>
+            <parameter name="Vp" type="Real" array="False"/>
+            <parameter name="Vs" type="Real" array="False"/>
+        </parameters>
+        <body>
+            <declare name="deltaT, pembagi, jarak" type="Real" array="False" size=""/>
+            <assign variable="deltaT" expression="tS - tP"/>
+            <assign variable="pembagi" expression="1/Vs - 1/Vp"/>
+            <assign variable="jarak" expression="deltaT / pembagi"/>
+        </body>
+    </function>
+</flowgorithm>
